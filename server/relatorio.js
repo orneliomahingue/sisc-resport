@@ -10,6 +10,7 @@ import {
   Footer,
   Header,
   HeadingLevel,
+  HeightRule,
   ImageRun,
   LevelFormat,
   Packer,
@@ -21,6 +22,7 @@ import {
   TabStopType,
   Table,
   TableCell,
+  TableLayoutType,
   TableRow,
   TextRun,
   VerticalAlign,
@@ -67,8 +69,6 @@ const LARGURA = PAGINA.width - MARGENS.left - MARGENS.right // 9071 DXA
 
 const borda = { style: BorderStyle.SINGLE, size: 4, color: '8EA9DB' }
 const bordas = { top: borda, bottom: borda, left: borda, right: borda }
-const semBorda = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
-const semBordas = { top: semBorda, bottom: semBorda, left: semBorda, right: semBorda }
 
 const soma = (rs) => rs.reduce((s, r) => s + r.n, 0)
 
@@ -340,6 +340,67 @@ export function cabecalhoCapa() {
     centrado('REPÚBLICA DE MOÇAMBIQUE', { negrito: true, tamanho: 26, antes: png ? 0 : 400 }),
     centrado('MINISTÉRIO DA SAÚDE', { negrito: true, tamanho: 26, antes: 80 }),
     centrado('DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA', { tamanho: T12, antes: 80 }),
+  ]
+}
+
+/**
+ * Local e data, seguidos das assinaturas em duas colunas iguais. A linha de assinatura é o
+ * limite da célula, para ter sempre a largura da coluna. O bloco nunca se divide entre páginas.
+ */
+export function blocoAssinaturas({ hoje, elaboradoPor }) {
+  const COLUNA = 4252 // 7,5 cm
+  const larguras = [COLUNA, LARGURA - 2 * COLUNA, COLUNA]
+  const nenhuma = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+  const linha = { style: BorderStyle.SINGLE, size: 6, color: '000000' }
+  const linhaTabela = (
+    textos,
+    { formato = {}, antes = 0, altura, assinar = false, seguinte = true },
+  ) =>
+    new TableRow({
+      cantSplit: true,
+      ...(altura ? { height: { value: altura, rule: HeightRule.EXACT } } : {}),
+      children: [textos[0], '', textos[1]].map(
+        (texto, i) =>
+          new TableCell({
+            width: { size: larguras[i], type: WidthType.DXA },
+            borders: {
+              top: nenhuma,
+              left: nenhuma,
+              right: nenhuma,
+              bottom: assinar && i !== 1 ? linha : nenhuma,
+            },
+            margins: { left: 0, right: 0 },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                keepNext: seguinte,
+                spacing: { before: antes, after: 0, line: 240 },
+                children: [new TextRun({ text: texto, ...formato })],
+              }),
+            ],
+          }),
+      ),
+    })
+  return [
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      keepNext: true,
+      spacing: { before: 600, after: 480, line: 240 },
+      children: [new TextRun(`Maputo, ${hoje}`)],
+    }),
+    new Table({
+      width: { size: LARGURA, type: WidthType.DXA },
+      columnWidths: larguras,
+      layout: TableLayoutType.FIXED,
+      rows: [
+        linhaTabela(['Elaborado por', 'Visto'], { formato: { bold: true } }),
+        linhaTabela(['', ''], { altura: 850, assinar: true }), // espaço para assinar (1,5 cm)
+        linhaTabela(
+          [elaboradoPor || '(Nome e função)', 'O(A) Director(a) Nacional do Programa de Lepra'],
+          { formato: { size: T10 }, antes: 80, seguinte: false },
+        ),
+      ],
+    }),
   ]
 }
 
@@ -1475,53 +1536,7 @@ export async function gerarRelatorio({
   for (const r of recs) c.push(numerado(r))
 
   // ======================= ASSINATURAS =======================
-  c.push(
-    new Paragraph({
-      alignment: AlignmentType.RIGHT,
-      keepNext: true,
-      spacing: { before: 480, line: LINHA_15, after: 360 },
-      children: [new TextRun(`Maputo, ${hoje}`)],
-    }),
-  )
-  const assinatura = (titulo, nome, w) =>
-    new TableCell({
-      width: { size: w, type: WidthType.DXA },
-      borders: semBordas,
-      margins: { left: 120, right: 120 },
-      children: [
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 720, line: 240 },
-          children: [new TextRun({ text: titulo, bold: true })],
-        }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { line: 240 },
-          children: [new TextRun('______________________________')],
-        }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { line: 240 },
-          children: [new TextRun({ text: nome, size: T10 })],
-        }),
-      ],
-    })
-  const meia = Math.floor(LARGURA / 2)
-  c.push(
-    new Table({
-      width: { size: LARGURA, type: WidthType.DXA },
-      columnWidths: [meia, LARGURA - meia],
-      rows: [
-        new TableRow({
-          cantSplit: true,
-          children: [
-            assinatura('Elaborado por', elaboradoPor || '(Nome e função)', meia),
-            assinatura('Visto', 'O(A) Director(a) Nacional de Saúde Pública', LARGURA - meia),
-          ],
-        }),
-      ],
-    }),
-  )
+  c.push(...blocoAssinaturas({ hoje, elaboradoPor }))
 
   // ======================= ANEXO =======================
   if (comAnexo) {
@@ -1651,12 +1666,12 @@ export async function gerarRelatorio({
     ),
     tituloPagina('LISTA DE SIGLAS', 600),
     ...[
-      ['DHIS2', 'District Health Information Software 2'],
-      ['GD2', 'Grau 2 de deformidade (incapacidade visível)'],
+      ['DHIS2', 'District Health Information System - version 2'],
+      ['GD2', 'Grau de Deformidade 2'],
       ['MB', 'Multibacilar'],
       ['OMS', 'Organização Mundial da Saúde'],
       ['PB', 'Paucibacilar'],
-      ['SISC', 'Sistema de informação utilizado para o registo de doentes de lepra'],
+      ['SISC', 'Sistema de Informação de Saúde Comunitário'],
     ].map(
       ([s, d]) =>
         new Paragraph({

@@ -1,21 +1,9 @@
 // Relatório de monitoria do registo de casos de lepra no SISC (Word), por utilizador,
 // província e distrito, com o último acesso de cada utilizador ao sistema.
-import {
-  AlignmentType,
-  BorderStyle,
-  PageBreak,
-  Paragraph,
-  Table,
-  TableCell,
-  TableRow,
-  TextRun,
-  WidthType,
-} from 'docx'
+import { BorderStyle, PageBreak, Paragraph, TextRun } from 'docx'
 import {
   AZUL,
-  LARGURA,
-  LINHA_15,
-  T10,
+  blocoAssinaturas,
   centrado,
   corpo,
   h1,
@@ -407,53 +395,7 @@ export async function gerarRelatorioMonitoria(m, { ambito, elaboradoPor }) {
   for (const r of recs) c.push(numerado(r))
 
   // ======================= ASSINATURAS =======================
-  c.push(
-    new Paragraph({
-      alignment: AlignmentType.RIGHT,
-      keepNext: true,
-      spacing: { before: 480, line: LINHA_15, after: 360 },
-      children: [new TextRun(`Maputo, ${hoje}`)],
-    }),
-  )
-  const meia = Math.floor(LARGURA / 2)
-  const semB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
-  const assinatura = (titulo, nome, w) =>
-    new TableCell({
-      width: { size: w, type: WidthType.DXA },
-      borders: { top: semB, bottom: semB, left: semB, right: semB },
-      children: [
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 720, line: 240 },
-          children: [new TextRun({ text: titulo, bold: true })],
-        }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { line: 240 },
-          children: [new TextRun('______________________________')],
-        }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { line: 240 },
-          children: [new TextRun({ text: nome, size: T10 })],
-        }),
-      ],
-    })
-  c.push(
-    new Table({
-      width: { size: LARGURA, type: WidthType.DXA },
-      columnWidths: [meia, LARGURA - meia],
-      rows: [
-        new TableRow({
-          cantSplit: true,
-          children: [
-            assinatura('Elaborado por', elaboradoPor || '(Nome e função)', meia),
-            assinatura('Visto', 'O(A) Gestor(a) de Dados', LARGURA - meia),
-          ],
-        }),
-      ],
-    }),
-  )
+  c.push(...blocoAssinaturas({ hoje, elaboradoPor }))
 
   // ======================= CAPA + FICHA =======================
   const capa = [

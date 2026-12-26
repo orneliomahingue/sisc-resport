@@ -56,6 +56,15 @@ const iniciais = (nome, apelido) =>
     .filter(Boolean)
     .map((x) => `${x.toUpperCase()}.`)
     .join(' ')
+const nomeCompleto = (nome, apelido) =>
+  [nome, apelido]
+    .map((x) =>
+      String(x || '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .filter(Boolean)
+    .join(' ')
 
 /** Casos novos de um ano com os campos de identificação (consulta de eventos do analytics). */
 async function casosDoAno(ano) {
@@ -177,7 +186,8 @@ export async function registosDuplicados({ anos, provincia = 'ALL' }) {
         id: x.psi,
         ano: x.ano,
         nid: x.nid,
-        iniciais: iniciais(x.nome, x.apelido),
+        nomeCompleto: nomeCompleto(x.nome, x.apelido), // só para o ecrã
+        iniciais: iniciais(x.nome, x.apelido), // para os ficheiros exportados (Word e CSV)
         sexo: x.sexo,
         idade: x.idade,
         dataCaso: x.dataCaso,

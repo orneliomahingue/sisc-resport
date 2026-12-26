@@ -42,7 +42,9 @@ export default defineRouter(function (/* { store, ssrContext } */) {
       return auth.utilizador && to.path === '/login' ? { path: '/' } : true
     }
     if (!auth.utilizador) {
-      return { path: '/login', query: to.fullPath !== '/' ? { volta: to.fullPath } : {} }
+      const query = to.fullPath !== '/' ? { volta: to.fullPath } : {}
+      if (auth.inactivo) query.inactivo = '1'
+      return { path: '/login', query }
     }
     return true
   })

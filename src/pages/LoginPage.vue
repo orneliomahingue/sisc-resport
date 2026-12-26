@@ -152,6 +152,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from 'stores/auth'
+import { LIMITE_INACTIVIDADE } from 'src/lib/inactividade.js'
 
 const emblema = new URL('../assets/emblema.png', import.meta.url).href
 const auth = useAuth()
@@ -175,6 +176,13 @@ const erroCredenciais = computed(() => erro.value?.status === 401 && !password.v
 const aviso = computed(() => {
   const e = erro.value
   if (!e) {
+    if (inactivo.value)
+      return {
+        tipo: 'info',
+        icone: 'schedule',
+        titulo: 'Sessão terminada por inactividade',
+        texto: `Esteve ${LIMITE_INACTIVIDADE / 60000} minutos sem usar o painel. Entre de novo para continuar.`,
+      }
     return expirou.value
       ? {
           tipo: 'info',
@@ -218,6 +226,7 @@ const aviso = computed(() => {
   }
 })
 const expirou = ref(route.query.expirou === '1')
+const inactivo = ref(route.query.inactivo === '1')
 const campoUser = ref(null)
 
 const iniciais = computed(() =>
@@ -265,6 +274,7 @@ async function submeter() {
     if (e.code === 'ECONNABORTED')
       erro.value.mensagem = 'O SISC demorou a responder. Tente novamente.'
     expirou.value = false
+    inactivo.value = false
     password.value = ''
     tentou.value = false // a mensagem de erro já explica; não marcar o campo vazio
     setTimeout(focarPass, 50)

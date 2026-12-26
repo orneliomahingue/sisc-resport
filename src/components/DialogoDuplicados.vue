@@ -127,11 +127,11 @@
                 <table class="dd-tabela">
                   <colgroup>
                     <col style="width: 12%" />
-                    <col style="width: 12%" />
-                    <col style="width: 15%" />
                     <col style="width: 11%" />
                     <col style="width: 21%" />
-                    <col style="width: 19%" />
+                    <col style="width: 10%" />
+                    <col style="width: 18%" />
+                    <col style="width: 18%" />
                     <col style="width: 10%" />
                   </colgroup>
                   <tbody>
@@ -151,7 +151,7 @@
                         <span class="dd-nid">{{ r.nid || 'sem NID' }}</span>
                       </td>
                       <td>
-                        <div class="dd-forte">{{ r.iniciais || '—' }}</div>
+                        <div class="dd-forte">{{ r.nomeCompleto || '—' }}</div>
                         <div class="dd-fraco">
                           {{ r.sexo === 'F' ? 'Feminino' : r.sexo === 'M' ? 'Masculino' : '—' }}
                           · {{ r.idade ?? '?' }} anos
@@ -190,8 +190,8 @@
       <footer class="dd-rodape">
         <q-icon name="lock" size="14px" />
         <span>
-          Contém o NID dos pacientes (nome só pelas iniciais). Partilhe apenas com o supervisor
-          responsável.
+          Contém o nome e o NID dos pacientes. Partilhe apenas com o supervisor responsável. O Word
+          e o CSV levam só as iniciais.
         </span>
         <span v-if="dados" class="dd-rodape-dir">
           {{ plural(filtrados.length, 'grupo visível', 'grupos visíveis') }}
@@ -283,7 +283,7 @@ function motivo(g) {
   if (g.tipo === 'confirmado') return `A mesma ficha tem ${g.registos.length} registos de caso novo`
   if (g.tipo === 'provavel') return `NID ${r.nid} repetido em ${r.unidade}, mesmo sexo e idade`
   if (g.tipo === 'possivel')
-    return `Mesmo nome (${r.iniciais}), sexo e idade no distrito de ${r.distrito}`
+    return `Mesmo nome (${r.nomeCompleto}), sexo e idade no distrito de ${r.distrito}`
   return `NID ${r.nid} usado para doentes diferentes em ${r.unidade}`
 }
 

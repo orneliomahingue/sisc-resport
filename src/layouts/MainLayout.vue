@@ -174,6 +174,8 @@
 
     <dialogo-relatorio v-model="dialogo" />
     <dialogo-monitoria v-model="dialogoMonitoria" />
+
+    <sessao-inactiva />
   </q-layout>
 </template>
 
@@ -184,6 +186,7 @@ import { usePainel } from 'stores/painel'
 import { useAuth } from 'stores/auth'
 import DialogoMonitoria from 'components/DialogoMonitoria.vue'
 import DialogoRelatorio from 'components/DialogoRelatorio.vue'
+import SessaoInactiva from 'components/SessaoInactiva.vue'
 import NavLateral from 'components/NavLateral.vue'
 import { fmtNum, intervaloAnos } from 'src/lib/lepra.js'
 
