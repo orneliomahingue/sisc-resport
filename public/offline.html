@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1b33" />
+    <title>Sem ligação — Painel da Lepra</title>
+    <link rel="icon" href="/icons/favicon-32x32.png" />
+    <style>
+      :root {
+        --azul: #1b64be;
+        --navy: #0f1b33;
+        --texto: #0f172a;
+        --suave: #64748b;
+        --borda: #e2e8f0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font-family:
+          'Segoe UI',
+          system-ui,
+          -apple-system,
+          Roboto,
+          sans-serif;
+        color: var(--texto);
+        background:
+          radial-gradient(1200px 600px at 10% -10%, #e3edfb 0%, transparent 60%),
+          radial-gradient(900px 500px at 110% 110%, #ece8fb 0%, transparent 55%),
+          #f4f6fa;
+        display: grid;
+        grid-template-rows: 1fr auto;
+      }
+      main {
+        display: grid;
+        place-items: center;
+        padding: 32px 16px;
+      }
+      .cartao {
+        width: 100%;
+        max-width: 520px;
+        background: #fff;
+        border: 1px solid var(--borda);
+        border-radius: 20px;
+        box-shadow:
+          0 1px 2px rgba(15, 23, 42, 0.04),
+          0 20px 50px -20px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+      }
+      .topo {
+        position: relative;
+        padding: 28px 28px 22px;
+        background: linear-gradient(135deg, #0f1b33 0%, #16305e 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .topo img {
+        width: 52px;
+        height: 56px;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+      }
+      .topo .nome {
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+      .topo .sub {
+        font-size: 12.5px;
+        color: #a9b8d3;
+        margin-top: 2px;
+      }
+      .corpo {
+        padding: 26px 28px 24px;
+      }
+      .icone {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: #fff1e6;
+        color: #c2410c;
+        margin-bottom: 16px;
+      }
+      .icone svg {
+        width: 28px;
+        height: 28px;
+      }
+      /* mostra só o ícone do caso actual (o atributo hidden não funciona em SVG) */
+      #cartao:not(.rede) #ic-rede,
+      #cartao.rede #ic-servidor {
+        display: none;
+      }
+      .rede .icone {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+      h1 {
+        font-size: 22px;
+        line-height: 1.25;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      p.msg {
+        margin: 0;
+        color: #475569;
+        font-size: 14.5px;
+        line-height: 1.55;
+      }
+      .estado {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #eef2f6;
+        font-size: 13px;
+        color: #334155;
+      }
+      .ponto {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #f59e0b;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+        animation: pulso 1.6s infinite;
+        flex: none;
+      }
+      .estado.ok .ponto {
+        background: #22c55e;
+        animation: none;
+      }
+      @keyframes pulso {
+        70% {
+          box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+        }
+      }
+      .barra {
+        height: 3px;
+        border-radius: 999px;
+        background: #eef2f6;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .barra span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--azul);
+        border-radius: 999px;
+        transition: width 1s linear;
+      }
+      .accoes {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 10px 18px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--azul);
+        outline-offset: 2px;
+      }
+      .primario {
+        background: var(--azul);
+        color: #fff;
+      }
+      .primario:hover {
+        background: #1757ac;
+      }
+      .primario[disabled] {
+        opacity: 0.7;
+        cursor: progress;
+      }
+      .primario svg {
+        width: 16px;
+        height: 16px;
+      }
+      .a-girar svg {
+        animation: girar 0.9s linear infinite;
+      }
+      @keyframes girar {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      details {
+        margin-top: 22px;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: '›';
+        display: inline-block;
+        font-size: 16px;
+        transition: transform 0.15s;
+      }
+      details[open] summary::before {
+        transform: rotate(90deg);
+      }
+      ol {
+        margin: 12px 0 0;
+        padding-left: 20px;
+        color: #475569;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      code {
+        font-family: Consolas, 'Cascadia Mono', monospace;
+        font-size: 12.5px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        padding: 1px 6px;
+        color: #0f172a;
+      }
+      footer {
+        text-align: center;
+        font-size: 12px;
+        color: var(--suave);
+        padding: 16px;
+      }
+      @media (max-width: 480px) {
+        .topo,
+        .corpo {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        h1 {
+          font-size: 19px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ponto,
+        .a-girar svg {
+          animation: none;
+        }
+        .barra span {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="cartao" id="cartao" aria-live="polite">
+        <div class="topo">
+          <img src="/icons/icon-192x192.png" alt="Emblema da República de Moçambique" />
+          <div>
+            <div class="nome">Painel da Lepra</div>
+            <div class="sub">SISC · Ministério da Saúde · Direcção Nacional de Saúde Pública</div>
+          </div>
+        </div>
+
+        <div class="corpo">
+          <div class="icone" aria-hidden="true">
+            <!-- servidor desligado -->
+            <svg id="ic-servidor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="7" rx="2" />
+              <rect x="3" y="13" width="18" height="7" rx="2" />
+              <path d="M7 7.5h.01M7 16.5h.01" />
+              <path d="M2 2l20 20" />
+            </svg>
+            <!-- sem rede -->
+            <svg id="ic-rede" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 2l20 20" />
+              <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+              <path d="M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.6-1.9" />
+              <path d="M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5" />
+              <path d="M12 20h.01" />
+            </svg>
+          </div>
+
+          <h1 id="titulo">Servidor indisponível</h1>
+          <p class="msg" id="msg">
+            Não foi possível contactar o servidor do Painel da Lepra. Os dados do SISC voltam a ser
+            carregados assim que a ligação for restabelecida.
+          </p>
+
+          <div class="estado" id="estado" role="status">
+            <span class="ponto" aria-hidden="true"></span>
+            <div style="flex: 1">
+              <div id="estado-txt">A preparar nova tentativa…</div>
+              <div class="barra"><span id="progresso"></span></div>
+            </div>
+          </div>
+
+          <div class="accoes">
+            <button class="primario" id="tentar" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+              Tentar agora
+            </button>
+          </div>
+
+          <details>
+            <summary>O que posso fazer?</summary>
+            <ol id="dicas">
+              <li>Confirme que o computador está ligado à rede (Wi-Fi ou cabo).</li>
+              <li>
+                Confirme que o servidor da aplicação está em execução
+                (<code>npm run start</code> ou <code>quasar dev</code>).
+              </li>
+              <li>Se o problema continuar, contacte o(a) gestor(a) de dados ou o suporte técnico.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>Painel da Lepra — SISC · Ministério da Saúde</footer>
+
+    <script>
+      ;(() => {
+        const $ = (id) => document.getElementById(id)
+        const ESPERAS = [5, 10, 15, 30, 60] // segundos entre tentativas (progressivo)
+        let n = 0
+        let restante = 0
+        let relogio = null
+        let aTestar = false
+
+        function modo() {
+          const semRede = !navigator.onLine
+          $('cartao').classList.toggle('rede', semRede)
+          $('titulo').textContent = semRede ? 'Sem ligação à rede' : 'Servidor indisponível'
+          $('msg').textContent = semRede
+            ? 'Este computador não está ligado à rede. A aplicação volta a abrir automaticamente quando a ligação for restabelecida.'
+            : 'Não foi possível contactar o servidor do Painel da Lepra. Os dados do SISC voltam a ser carregados assim que a ligação for restabelecida.'
+        }
+
+        async function testar() {
+          if (aTestar) return
+          aTestar = true
+          clearInterval(relogio)
+          const btn = $('tentar')
+          btn.disabled = true
+          btn.classList.add('a-girar')
+          $('estado-txt').textContent = 'A verificar a ligação…'
+          try {
+            const r = await fetch('/manifest.webmanifest?t=' + Date.now(), { cache: 'no-store' })
+            if (r.ok) {
+              $('estado').classList.add('ok')
+              $('estado-txt').textContent = 'Ligação restabelecida. A abrir o painel…'
+              setTimeout(() => location.reload(), 600)
+              return
+            }
+          } catch {
+            /* continua sem ligação */
+          }
+          btn.disabled = false
+          btn.classList.remove('a-girar')
+          aTestar = false
+          agendar()
+        }
+
+        function agendar() {
+          modo()
+          const total = ESPERAS[Math.min(n++, ESPERAS.length - 1)]
+          restante = total
+          const barra = $('progresso')
+          barra.style.transition = 'none'
+          barra.style.width = '0%'
+          const mostrar = () => {
+            $('estado-txt').textContent =
+              (n > 1 ? `Tentativa ${n - 1} sem sucesso. ` : '') +
+              `Nova tentativa em ${restante} s`
+            barra.style.transition = 'width 1s linear'
+            barra.style.width = `${((total - restante) / total) * 100}%`
+          }
+          mostrar()
+          relogio = setInterval(() => {
+            restante--
+            if (restante <= 0) return testar()
+            mostrar()
+          }, 1000)
+        }
+
+        $('tentar').addEventListener('click', () => {
+          n = 0
+          testar()
+        })
+        window.addEventListener('online', () => {
+          n = 0
+          testar()
+        })
+        window.addEventListener('offline', modo)
+        agendar()
+      })()
+    </script>
+  </body>
+</html>

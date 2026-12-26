@@ -31,3 +31,10 @@ yarn-error.log*
 
 # local .env files
 .env.local*
+
+# Credenciais (nunca commitar)
+credenciais.env
+*.env
+
+# segredo das sessões de login (gerado automaticamente)
+server/.sessao-segredo

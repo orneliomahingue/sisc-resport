@@ -7,7 +7,26 @@ import axios from 'axios'
 // good idea to move this instance creation inside of the
 // "export default () => {}" function below (which runs individually
 // for each client)
-const api = axios.create({ baseURL: 'https://api.example.com' })
+const api = axios.create({ baseURL: '/api', timeout: 180000 })
+
+// Sessão expirada: volta ao ecrã de entrada (excepto nos próprios pedidos de autenticação)
+api.interceptors.response.use(
+  (r) => r,
+  (e) => {
+    const url = e.config?.url || ''
+    if (e.response?.status === 401 && !url.startsWith('/auth/')) {
+      const volta = encodeURIComponent(window.location.hash.replace(/^#/, '') || '/')
+      // import dinâmico: o store de autenticação também usa este cliente
+      import('stores/auth').then(({ useAuth }) => {
+        useAuth().utilizador = null
+        if (!window.location.hash.startsWith('#/login')) {
+          window.location.hash = `#/login?volta=${volta}&expirou=1`
+        }
+      })
+    }
+    return Promise.reject(e)
+  },
+)
 
 export default defineBoot(({ app }) => {
   // for use inside Vue files (Options API) through this.$axios and this.$api

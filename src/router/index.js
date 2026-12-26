@@ -6,6 +6,7 @@ import {
   createWebHashHistory,
 } from 'vue-router'
 import routes from './routes'
+import { useAuth } from 'stores/auth'
 
 /*
  * If not building with SSR mode, you can
@@ -31,6 +32,19 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
     history: createHistory(process.env.VUE_ROUTER_BASE),
+  })
+
+  // Só entra no painel quem tem sessão iniciada com a conta do SISC
+  Router.beforeEach(async (to) => {
+    const auth = useAuth()
+    if (!auth.verificado) await auth.verificar()
+    if (to.meta.publica) {
+      return auth.utilizador && to.path === '/login' ? { path: '/' } : true
+    }
+    if (!auth.utilizador) {
+      return { path: '/login', query: to.fullPath !== '/' ? { volta: to.fullPath } : {} }
+    }
+    return true
   })
 
   return Router

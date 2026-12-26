@@ -53,7 +53,33 @@ export default defineConfig((/* ctx */) => {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf (viteConf) {},
+      // A API (server/app.js) corre dentro do próprio `quasar dev`: não é preciso outro processo.
+      // As credenciais do credenciais.env ficam no lado do servidor (Node), nunca no navegador.
+      extendViteConf(viteConf, { isServer }) {
+        if (isServer) return
+        viteConf.plugins.push({
+          name: 'sisc-api',
+          apply: 'serve',
+          async configureServer(server) {
+            const { default: express } = await import('express')
+            const app = express()
+            // ssrLoadModule recarrega server/*.js e src/lib/*.js quando mudam,
+            // por isso alterações à API entram em vigor sem reiniciar o `quasar dev`.
+            app.use('/api', async (req, res, next) => {
+              try {
+                const { api } = await server.ssrLoadModule('/server/app.js')
+                api(req, res, next)
+              } catch (e) {
+                server.ssrFixStacktrace?.(e)
+                next(e)
+              }
+            })
+            server.middlewares.use((req, res, next) =>
+              req.url.startsWith('/api/') ? app(req, res, next) : next(),
+            )
+          },
+        })
+      },
       // viteVuePluginOptions: {},
 
       vitePlugins: [
@@ -73,7 +99,7 @@ export default defineConfig((/* ctx */) => {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
       // https: true,
-      open: true, // opens browser window automatically
+      open: !process.env.NO_OPEN, // opens browser window automatically
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
@@ -91,7 +117,7 @@ export default defineConfig((/* ctx */) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [],
+      plugins: ['Notify', 'Dialog'],
     },
 
     // animations: 'all', // --- includes all animations
